@@ -365,7 +365,7 @@ fn void test(any z)
             double* y = (double*)z;
     }
     // Assignment switch
-    switch (y = z, y.type)
+    switch (any y = z, y.type)
     {
         case int:
             // This is safe here:
