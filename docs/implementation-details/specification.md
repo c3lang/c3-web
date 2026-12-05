@@ -172,9 +172,9 @@ The built-in type names are also reserved:
 
 ```
 any        bfloat     bool       char       double
-fault      float      float16    float128   ichar
-int        int128     iptr       long       short
-sz         typeid     uint       uint128    untypedlist
+fault      float      float16    ichar      int
+int128     iptr       long       short      sz
+typeid     uint       uint128    ulong      untypedlist
 uptr       ushort     usz        void
 ```
 
@@ -372,7 +372,7 @@ The specified type may be an optional type. It may have an inferred length, in w
 const int[*] PRIMES = { 2, 3, 5, 7 };
 ```
 
-A typed constant exists at runtime. Its address may be taken.
+A typed constant exists at runtime. Its address may be taken, but its storage may be read-only: modifying it through a pointer or slice, including by calling a method that modifies its `&self` receiver, is undefined behaviour.
 
 ### Untyped constants
 
@@ -1699,7 +1699,7 @@ unary_op   ::= "+" | "-" | "!" | "~" | "*" | "&" | "&&" | "++" | "--" | "(" type
 * `~e` is the bitwise complement of `e`; its operand must be of integer or vector type.
 * `*p` is the value pointed to by `p`; `p` must be of pointer type, and may not be `void*`.
 * `&v` is the address of `v`; the operand must be addressable (an lvalue), and the result has the type "pointer to the operand's type". The `.ordinal` of an enum value is not addressable. An associated value of an enum value is addressable, like a typed constant, but its storage may be read-only; modifying it through the resulting pointer is undefined behaviour.
-* `&&e` is a *temporary address*: it materializes the value of `e` in a fresh storage location whose lifetime extends to the end of the enclosing full expression, and yields a pointer to that location. The operand need not be addressable.
+* `&&e` is a *temporary address*: it materializes the value of `e` in a fresh storage location whose lifetime extends to the end of the enclosing full expression, and yields a pointer to that location. The operand need not be addressable. Outside a function body, `e` must be a constant expression and each `&&e` designates a single location with static storage duration, so every evaluation of the declaration that contains it yields the same pointer. In the initializer of a global or `static` variable this location is writable, also when `e` is a typed constant. In the initializer of a constant or an enum associated value it may be read-only, and modifying it is undefined behaviour.
 * `++lvalue` and `--lvalue` increment and decrement `lvalue` by one and yield the value after the modification. The operand must be addressable and of integer, floating-point, pointer, or enum type. For enum types, `++` and `--` wrap, so that incrementing from the last enum value yields the first enum value, and conversely, decrementing from the first enum value yields the last.
 * `(type) expression` is an explicit cast — see *Conversions*.
 
@@ -2039,11 +2039,17 @@ foreach_vars      ::= foreach_var ("," foreach_var)?
 foreach_var       ::= optional_type? "&"? IDENTIFIER
 ```
 
-The expression must be of an *iterable* type. The following are natively iterable:
+The expression must be of an *iterable* type, or a single pointer to one. A type is iterable when it is:
 
-* arrays, slices, vectors, pointers to arrays, and pointers to vectors;
-* any type that overloads `len` and `[]` (iteration by value);
-* any type that overloads `len` and `&[]` (iteration by reference).
+* an array, slice or vector;
+* a type that declares any of the `[]`, `&[]`, `[]=` or `len` overloads, and has `len` together with `[]` or `&[]`. Iteration by reference requires `&[]`; iteration by value uses `[]`, or dereferences the result of `&[]` when there is no `[]`. A type that declares some of these overloads but lacks the ones needed is not iterable: its underlying type is not used instead;
+* a `typedef` or `constset` without any of these overloads whose underlying type is iterable. It is iterated as the underlying type; this does not require `inline`.
+
+The iterable expression is evaluated once, before the first iteration, and the number of iterations is fixed at that point. When it evaluates to a slice, the loop iterates over that slice value: assigning a new slice to the variable or field it was read from inside the loop body does not change which elements are visited or how many. Writing to the elements themselves, directly or through a `&` loop variable, is visible as usual.
+
+When the iterable is a parameter with an `[in]` or `[out]` contract, either a slice or a pointer to a slice or array, a `&` loop variable has the same contract: writing through it is an error for `[in]`, reading through it is an error for `[out]`. Iterating such an `[out]` parameter by value is an error, since it reads the elements.
+
+When the iterable is a typed constant array or slice, a `&` loop variable may be read through, but writing through it is undefined behaviour, as for any modification of a typed constant.
 
 The loop binds one or two variables:
 
@@ -4040,7 +4046,7 @@ The following operations have fully defined run-time behaviour in every build mo
 
 The following operations are *checked* in safe mode (they trap the program with a diagnostic and terminate execution) and are *undefined* in fast mode:
 
-* **Array and slice indexing out of bounds.** An index `i` for an array or slice of length `n` is in bounds when `0 <= i < n`. An out-of-bounds index traps in safe mode and is UB in fast mode.
+* **Array, vector and slice indexing out of bounds.** An index `i` for an array, vector or slice of length `n` is in bounds when `0 <= i < n`. An out-of-bounds index traps in safe mode and is UB in fast mode.
 * **Pointer dereference of a null pointer.** `*p` or `p[i]` when `p == null` traps in safe mode and is UB in fast mode.
 * **Integer division and remainder by zero.** `a / 0` and `a % 0` on integer operands trap in safe mode and are UB in fast mode.
 * **`assert` failure.** A failed `assert` statement traps in safe mode. In fast mode, the compiler may treat the asserted condition as a hint and optimize accordingly; reaching a program point where the asserted condition is false is UB.

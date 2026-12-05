@@ -12,11 +12,10 @@ The following names of built-in types are reserved keywords:
 ```c3
 any          bfloat       bool         char
 double       fault        float        float16
-float128     ichar        int          int128
-iptr         long         short        sz
-typeid       uint         uint128      ulong
-untypedlist  uptr         ushort       usz
-void
+ichar        int          int128       iptr
+long         short        sz           typeid
+uint         uint128      ulong        untypedlist
+uptr         ushort       usz          void
 ```
 
 The following are also reserved keywords:

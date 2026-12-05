@@ -186,7 +186,6 @@ String baz = "pushq %rax;\naddq $1, %rax;\npopq %rax;";
 | `float16`&dagger;  | 16       |
 | `float`     | 32       |
 | `double`    | 64       |
-| `float128`&dagger; | 128      |
 
 &dagger;: Support is still incomplete and not all systems have native support.
 
