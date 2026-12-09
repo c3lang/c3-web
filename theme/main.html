@@ -18,17 +18,21 @@
   <script>
     /* Try fix first frame flash */
     (function() {
-      var palette = localStorage.getItem("__palette");
-      if (palette) {
-        try {
-          var data = JSON.parse(palette);
-          if (data.color && data.color.scheme) {
-            document.documentElement.setAttribute("data-md-color-scheme", data.color.scheme);
-          }
-        } catch(e) {}
+      var root = document.documentElement;
+      var palette = __md_get("__palette");
+      if (palette && palette.color && palette.color.scheme) {
+        root.setAttribute("data-md-color-scheme", palette.color.scheme);
       } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        document.documentElement.setAttribute("data-md-color-scheme", "slate");
+        root.setAttribute("data-md-color-scheme", "slate");
       }
+      /* Material sets the scheme on <body>; mirror it so <html> never disagrees */
+      document.addEventListener("DOMContentLoaded", function() {
+        function sync() {
+          root.setAttribute("data-md-color-scheme", document.body.getAttribute("data-md-color-scheme"));
+        }
+        sync();
+        new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
     })();
   </script>
 
