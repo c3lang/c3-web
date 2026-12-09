@@ -134,6 +134,7 @@ nav:
         - Hello World: getting-started/hello-world.md
         - Building C3 from source: getting-started/compile.md
         - Download C3: getting-started/prebuilt-binaries.md
+        - Editor Support: getting-started/editors.md
         - Project Setup: getting-started/projects.md
       - Language Overview:
         - Examples: language-overview/examples.md
