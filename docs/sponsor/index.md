@@ -20,7 +20,7 @@ C3 is developed in the open and funded by its users. Sponsorship helps keep deve
 
 ## Thank You
 
-A huge "thank you" goes out to all contributors and sponsors.
+A huge THANK YOU goes out to all contributors and sponsors.
 
 ### Special Mentions
 
