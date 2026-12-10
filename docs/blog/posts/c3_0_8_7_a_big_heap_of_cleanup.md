@@ -7,7 +7,7 @@ authors:
 slug: c3_0_8_7_a_big_heap_of_cleanup
 ---
 
-C3 0.8.7 is now available. This release introduces an initial stab at a static analyser stage. It also adds `$featdef`, which lets libraries declare the features they can be configured with. Debug builds get faster by splitting large modules so they compile in parallel. Slices are now passed as a pointer and a length on every target, and the C backend supports MSVC and tcc. Finally, a long list of corner-case bugs were fixed, many of them found by systematically going through the language feature by feature.
+C3 0.8.7 is now available. This release introduces an initial stab at a static analyser stage. It also adds `$featdef`, which lets libraries declare the features they can be configured with. Debug builds get faster by splitting large modules so they compile in parallel. Slices are now passed as a pointer and a length on every target, and the C backend now also supports MSVC and tcc. Finally, a long list of corner-case bugs were fixed, many of them found by systematically going through the language feature by feature.
 
 ## `$featdef`: declaring features
 
