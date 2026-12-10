@@ -5,13 +5,13 @@ description: Set up the official C3 language server and formatter in your editor
 
 # Editor Support
 
-[c3_ls](https://github.com/ManuLinares/c3_ls) is the official C3 language server and code formatter.
+[c3ls](https://github.com/c3lang/c3ls) is the official C3 language server and code formatter.
 
 It provides diagnostics, completion, hover, goto definition, references, rename, signature help, symbols, semantic highlighting, inlay hints, folding and formatting.
 
 ## Automatic setup
 
-These plugins download and update `c3_ls` for you. If `c3_ls` is already on your `PATH`, they use it instead.
+These plugins download and update `c3ls` for you. If `c3ls` is already on your `PATH`, they use it instead.
 
 ### VS Code
 
@@ -48,9 +48,9 @@ To use a custom binary, set it in `settings.json`:
 
 ```json
 "lsp": {
-  "c3_ls": {
+  "c3ls": {
     "binary": {
-      "path": "/path/to/c3_ls"
+      "path": "/path/to/c3ls"
     }
   }
 }
@@ -58,15 +58,15 @@ To use a custom binary, set it in `settings.json`:
 
 ## Manual setup
 
-These editors need `c3_ls` on your `PATH`. See [Installing c3_ls](#installing-c3_ls).
+These editors need `c3ls` on your `PATH`. See [Installing c3ls](#installing-c3ls).
 
 ### Helix
 
-Helix's built-in C3 configuration starts a different language server. Point it at `c3_ls` in `~/.config/helix/languages.toml`:
+Helix's built-in C3 configuration starts a different language server. Point it at `c3ls` in `~/.config/helix/languages.toml`:
 
 ```toml
 [language-server.c3-lsp]
-command = "c3_ls"
+command = "c3ls"
 ```
 
 Check with `hx --health c3`.
@@ -79,7 +79,7 @@ Install the [Kate syntax file](https://github.com/c3lang/editor-plugins/tree/mai
 {
     "servers": {
         "c3": {
-            "command": ["c3_ls", "--stdio"],
+            "command": ["c3ls", "--stdio"],
             "highlightingModeRegex": "^C3$",
             "rootIndicationFileNames": ["project.json", ".git"]
         }
@@ -93,7 +93,7 @@ Install the [Micro syntax file](https://github.com/c3lang/editor-plugins/tree/ma
 
 ```lua
 c3 = {
-    cmd = "c3_ls",
+    cmd = "c3ls",
     filetypes = {"c3", "c3i"},
 },
 ```
@@ -111,9 +111,9 @@ Using [yegappan/lsp](https://github.com/yegappan/lsp) (Vim 9):
 ```vim
 packadd lsp
 call LspAddServer([#{
-      \ name: 'c3_ls',
+      \ name: 'c3ls',
       \ filetype: ['c3'],
-      \ path: 'c3_ls',
+      \ path: 'c3ls',
       \ args: [],
       \ }])
 ```
@@ -126,7 +126,7 @@ See the [Pragtical guide](https://github.com/c3lang/editor-plugins/tree/main/pra
 
 ### Other editors
 
-Any editor with an LSP client works: run `c3_ls` over stdio for `.c3` and `.c3i` files.
+Any editor with an LSP client works: run `c3ls` over stdio for `.c3` and `.c3i` files.
 
 ## Syntax highlighting only
 
@@ -146,29 +146,29 @@ Plugins without language server support:
 
 The Tree-sitter grammar is at [tree-sitter-c3](https://github.com/c3lang/tree-sitter-c3).
 
-## Installing c3_ls
+## Installing c3ls
 
-Download the archive for your platform, extract it and put `c3_ls` on your `PATH`:
+Download the archive for your platform, extract it and put `c3ls` on your `PATH`:
 
 | Platform | Download |
 |---|---|
-| Linux x86_64 | [c3_ls-linux-x86_64.tar.gz](https://github.com/ManuLinares/c3_ls/releases/latest/download/c3_ls-linux-x86_64.tar.gz) |
-| Linux aarch64 | [c3_ls-linux-aarch64.tar.gz](https://github.com/ManuLinares/c3_ls/releases/latest/download/c3_ls-linux-aarch64.tar.gz) |
-| macOS arm64 | [c3_ls-macos-aarch64.tar.gz](https://github.com/ManuLinares/c3_ls/releases/latest/download/c3_ls-macos-aarch64.tar.gz) |
-| macOS x86_64 | [c3_ls-macos-x86_64.tar.gz](https://github.com/ManuLinares/c3_ls/releases/latest/download/c3_ls-macos-x86_64.tar.gz) |
-| Windows x86_64 | [c3_ls-windows-x86_64.zip](https://github.com/ManuLinares/c3_ls/releases/latest/download/c3_ls-windows-x86_64.zip) |
-| Windows arm64 | [c3_ls-windows-aarch64.zip](https://github.com/ManuLinares/c3_ls/releases/latest/download/c3_ls-windows-aarch64.zip) |
+| Linux x86_64 | [c3ls-linux-x86_64.tar.gz](https://github.com/c3lang/c3ls/releases/latest/download/c3ls-linux-x86_64.tar.gz) |
+| Linux aarch64 | [c3ls-linux-aarch64.tar.gz](https://github.com/c3lang/c3ls/releases/latest/download/c3ls-linux-aarch64.tar.gz) |
+| macOS arm64 | [c3ls-macos-aarch64.tar.gz](https://github.com/c3lang/c3ls/releases/latest/download/c3ls-macos-aarch64.tar.gz) |
+| macOS x86_64 | [c3ls-macos-x86_64.tar.gz](https://github.com/c3lang/c3ls/releases/latest/download/c3ls-macos-x86_64.tar.gz) |
+| Windows x86_64 | [c3ls-windows-x86_64.zip](https://github.com/c3lang/c3ls/releases/latest/download/c3ls-windows-x86_64.zip) |
+| Windows arm64 | [c3ls-windows-aarch64.zip](https://github.com/c3lang/c3ls/releases/latest/download/c3ls-windows-aarch64.zip) |
 
 ## Formatter
 
-`c3_ls` includes the C3 code formatter. Editors use it through their format command; no separate tool is needed.
+`c3ls` includes the C3 code formatter. Editors use it through their format command; no separate tool is needed.
 
 ### Command line
 
 ```sh
-c3_ls --format main.c3        # print formatted output
-c3_ls --format -i src/        # format files and folders in place
-c3_ls --format --check src/   # show a diff and fail if unformatted
+c3ls --format main.c3        # print formatted output
+c3ls --format -i src/        # format files and folders in place
+c3ls --format --check src/   # show a diff and fail if unformatted
 ```
 
 `--check` exits with an error when a file is not formatted, which makes it usable in CI.
@@ -184,6 +184,6 @@ brace_style: K&R
 max_line_length: 120
 ```
 
-Without one, editors use their own indentation settings. All options: [c3_ls README](https://github.com/ManuLinares/c3_ls#formatter-flags).
+Without one, editors use their own indentation settings. All options: [c3ls README](https://github.com/c3lang/c3ls#formatter-flags).
 
 Code between `// c3fmt off` and `// c3fmt on` is left as written.

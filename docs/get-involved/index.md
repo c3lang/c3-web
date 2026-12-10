@@ -24,4 +24,4 @@ Now that the compiler is stable, what is needed now are the *non-essentials*, su
 - [A list of what's needed is on Github](https://github.com/c3lang/c3c/issues/1456).
 - [Help on the compiler](https://github.com/c3lang/c3c).
 - [Help on the docs](https://github.com/c3lang/c3-web).
-- [Help on the language server](https://github.com/ManuLinares/c3_ls) and [editor plugins](https://github.com/c3lang/editor-plugins) ([Editor Support](../getting-started/editors.md)).
+- [Help on the language server](https://github.com/c3lang/c3ls) and [editor plugins](https://github.com/c3lang/editor-plugins) ([Editor Support](../getting-started/editors.md)).
