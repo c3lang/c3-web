@@ -158,12 +158,19 @@ You should also transfer the distribution package to a clean machine and test th
 
 
 ```bash
-c3c docs [target]
+c3c docgen [<options>] [<target> | <path1> <path2> ...]
 ```
 
-*Not added yet!*
+Generates `docs.html` from your contract doc comments, the same format as [c3-lang.org/stdlib](https://c3-lang.org/stdlib). Documents a project target (default if none given), or the given files and directories. A target takes precedence over a path with the same name; use `./<name>` for the path.
 
-Rebuilds the documentation based upon whatever documentation comments and contracts have been written into your C3 code, so that you and other programmers working on your project can easily get a more expedient and more readily navigable overview of what things are available and what they do and how to use them.
+| Option | Description |
+|---|---|
+| `--json` | Output JSON to stdout instead of writing `docs.html`. |
+| `--append` | Append to an existing `docs.html`. |
+| `--target <os-arch>` | Platform to generate for, e.g. `linux-x64`. |
+| `--emit-stdlib=<yes\|no>` | Document the standard library. Default: `yes`. |
+
+Other build options also apply.
 
 This is what is known as a "documentation generation" or "docgen" system. The most common example of a documentation generator in the C and C++ ecosystem is perhaps [Doxygen](https://www.doxygen.nl/) (a 3rd party tool) but many other languages have their own built-in documentation generators.
 
