@@ -10,8 +10,12 @@ In C3, multiple string types are available, each suited to different use cases.
 typedef String = inline char[];
 ```
 
-- `String`s are usually the typical type to use, they can be sliced, compared etc ...
-It is possible to access the length of a `String` instance through the  ` .len  `  operator.
+`String` is the standard type for text. It is a slice of `char` with an
+implicit UTF-8 meaning, so it supports slicing, comparison and `.len`
+(the length in bytes, not characters).
+
+- A `char[]` is the same underlying slice, but carries no encoding
+  meaning: it is just bytes.
 
 !!! caution
     A `String` or `ZString` created from a string literal, e.g. `String s = "abc";`, refers to constant data.
