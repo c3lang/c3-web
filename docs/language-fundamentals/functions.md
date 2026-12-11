@@ -561,7 +561,7 @@ fn void start_hello() @init(2000)
 ```c3
 <*
  A read-only function
- @param [in] value
+ @param [&in] value
 *>
 fn void read(int* value)
 {
@@ -571,7 +571,7 @@ fn void read(int* value)
 
 <*
  A write-only function
- @param [out] buffer
+ @param [&out] buffer
 *>
 fn void write(int* buffer)
 {

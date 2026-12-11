@@ -427,7 +427,7 @@ fn int test_foo(int foo)
 }
 
 <*
- @param array : "the array to test"
+ @param [&in] array : "the array to test"
  @param length : "length of the array"
  @require length > 0
 *>

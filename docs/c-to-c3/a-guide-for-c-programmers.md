@@ -131,8 +131,8 @@ The const qualifier is only retained for actual constant variables. C3 uses a sp
 ```c3
 <*
  This function ensures that foo is not changed in the function.
- @param [in] foo
- @param [out] bar
+ @param [&in] foo
+ @param [&out] bar
 *>
 fn void test(Foo* foo, Bar* bar)
 {
