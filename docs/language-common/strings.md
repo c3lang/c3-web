@@ -15,8 +15,8 @@ typedef String = inline char[];
   the  `.len`  operator because it is defined as a
   [slice](../language-fundamentals/basic-types-and-values.md#slices).
 
-- The difference with `char[]` is that a String has an implicit UTF-8 meaning,
-  whereas a `char[]` is just a slice of bytes.
+- The difference with `char[]` is that a `String` has an implicit UTF-8
+  meaning, whereas a `char[]` is just a slice of bytes.
 
 !!! caution
     A `String` or `ZString` created from a string literal, e.g. `String s = "abc";`, refers to constant data.
