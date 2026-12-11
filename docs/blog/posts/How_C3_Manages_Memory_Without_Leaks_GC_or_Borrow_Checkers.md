@@ -40,7 +40,7 @@ Memory allocation regions may make it easier to manage memory, however you still
 
 The Temp allocator in C3 is a region based allocator which is *automatically* reset once execution leaves its scope, so you cannot forget to free the memory and can't leak memory. The Temp allocator in C3 is a builtin in the standard library, called `@pool()` and using it you can define the scope where the allocated variables are available, for example:
 
-```c
+```c3
 fn int example(int input) 
 {
     @pool()
@@ -76,7 +76,7 @@ We have relatively performant memory allocations managed automatically without n
 
 Normally temp allocated variables are cleaned up at the end of the closest `@pool` scope, but what if you have nested `@pool` and want explicit control over when it's cleaned up? Simple: assign the temp allocator with the scope you need to a variable, and use it explicitly. The temp allocator in a scope is a global variable called `tmem`.
  
-```c
+```c3
 fn String* example(int input)
 {
     // previous global temp allocator from main() scope
@@ -107,7 +107,7 @@ fn void main()
 
 We can reduce the code's nesting using short function declaration syntax `=>` making it even simpler as:
 
-```c
+```c3
 fn int example(int input) => @pool(reserve: 2048)
 {
     // Allocate temp_variable on the heap 
@@ -123,7 +123,7 @@ Happy with the defaults? We can actually omit the `@pool()` in `main()` all toge
 
 The compiler automatically adds a `@pool()` scope to the `main()` function for us, once it finds a temp allocation function like `mem::tnew()`, without an enclosing `@pool()` scope. That simplifies our code to:
 
-```c
+```c3
 fn int example(int input)
 {
     // Allocate temp_variable on the heap
