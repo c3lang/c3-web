@@ -298,7 +298,7 @@ Target only. A list of scripts that replaces the top level `exec` for the target
 
 #### `script-dir`
 
-The directory where `.c3` scripts are found. It is relative to the project file. Default: `"scripts"`.
+The directory where the `.c3` scripts of `exec` and `$exec` are found, relative to the project file. Default: `"scripts"`.
 
 #### `exec-dir`
 
