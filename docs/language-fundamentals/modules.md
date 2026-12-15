@@ -320,7 +320,10 @@ fn void test_hello() // @test by default
 
 ## Versioning and Dynamic Inclusion
 
-_NOTE: This feature may significantly change._
+!!! warning "Not implemented"
+    This section describes a planned feature that may significantly change.
+    The compiler currently rejects `@dynamic` on anything but methods, and
+    `@available` does not exist.
 
 When including *dynamic* libraries, it is possible to use optional functions and globals. This is done using the
 `@dynamic` attribute.
