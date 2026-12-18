@@ -3089,7 +3089,9 @@ fn int test_foo(int foo)
 }
 ```
 
-Within a `@require` expression, the parameters of the function are in scope. The expression must be free of side effects.
+Within a `@require` expression, the parameters of the function are in scope. The expression must be free of side effects. A `@require` may be evaluated more than once per call: an implementation may check it both at the call site and on entry to the callee.
+
+The rethrow operator `!` may not be used in a `@require` or `@ensure` expression. This is checked where the contract is declared, whether or not the function is called.
 
 A `@require` clause may be prefixed with a single parameter name enclosed in brackets:
 
@@ -3122,7 +3124,9 @@ fn uint check_foo(Foo* foo)
 }
 ```
 
-The expression must be free of side effects.
+The expression must be free of side effects. Modifying any value from within an `@ensure`, including the returned value, is undefined behaviour. Calling a method on `return` whose `self` parameter is annotated `[out]`, `[inout]` or `[drop]` is a compile-time error. `return` is not assignable.
+
+When the function returns an optional, `@ensure` applies only to a returned value; it is not evaluated when a fault is returned.
 
 ### Parameter annotations: `@param`
 
@@ -3199,9 +3203,15 @@ macro add(a, b) => a + b;
 
 The `@require` clause is evaluated at compile time when the macro is instantiated, allowing the constraint to be enforced before the macro body is processed.
 
+An `@ensure` on a macro constrains the macro's result. It may refer to the macro's parameters and to `return`, which denotes the result; it may not refer to variables declared in the macro body, including compile-time variables. A compile-time parameter that the body reassigns is seen with its value at the end of the body. Expression (`#`) parameters and raw variadic arguments are re-evaluated by the `@ensure`, as they are by `@require`.
+
+The `@ensure` is evaluated once per expansion, after the body has completed and its `defer` statements have run. If the macro returns a fault, the `@ensure` is not evaluated. Using `return` in the `@ensure` of a macro that returns no value is an error.
+
+An `@ensure` that holds at compile time does not prevent constant folding. One that requires a runtime check does: the expansion is then not a constant, so a `@const` macro fails to fold. When the result of the macro exists only at compile time (for example an untyped initializer list), an `@ensure` that requires a runtime check is an error.
+
 ### Runtime evaluation
 
-When the compiler chooses to lower a contract clause to a runtime check, it inserts the equivalent of an `assert` statement at the appropriate point: at the function's entry for `@require`, immediately before each `return` for `@ensure`, and at the call site for `@pure`-related and `@param`-related checks. The form of the resulting diagnostic is implementation-defined; the program traps on contract violation.
+When the compiler chooses to lower a contract clause to a runtime check, it inserts the equivalent of an `assert` statement at the appropriate point: at the function's entry for `@require`, immediately before each `return` for `@ensure` (for a macro, after the expansion has produced its result), and at the call site for `@pure`-related and `@param`-related checks. The form of the resulting diagnostic is implementation-defined; the program traps on contract violation.
 
 In a non-safe build, the compiler may elide all such runtime checks, leaving only the static-analysis effect of the contract.
 

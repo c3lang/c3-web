@@ -237,6 +237,19 @@ int[2] x = { 1, 2 };
 int* y = &x;
 ```
 
+Multidimensional arrays are declared in the opposite order from C: the type is read from left to right, so `int[3][4]` is an array of four `int[3]`. Indexing works as in C:
+
+```c
+// C
+int x[4][3];
+x[3][2] = 1;
+```
+```c3
+// C3
+int[3][4] x;
+x[3][2] = 1;
+```
+
 You will probably prefer slices to pointers when passing data around:
 
 ```c
