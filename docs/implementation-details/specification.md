@@ -679,7 +679,7 @@ A plain vector such as `int[<3>]` has the same size and ABI representation as th
 
 The `@simd` attribute declares a *SIMD aligned vector*. A SIMD aligned vector must have a length that is a power of two, and has platform SIMD alignment (typically it will match the size of the vector). As locals and globals, plain vectors and SIMD aligned vectors are treated identically in terms of alignment; the distinction arises when the vector is embedded inside a struct or an array, or appears at the ABI boundary. In those contexts a plain vector has the alignment of the corresponding array type, while a `@simd` vector retains its SIMD alignment.
 
-Arithmetic and bitwise operations on a vector are applied elementwise. A scalar value used with a vector is widened by replication.
+Arithmetic and bitwise operations on a vector are applied elementwise. A scalar value used with a vector is widened by replication. A scalar is also implicitly converted to a vector by replication wherever it is assigned to a vector type (see *Assignability*).
 
 A vector must have at least one element, as an example `int[<0>]` is not a valid type.
 
@@ -1066,6 +1066,20 @@ A value of type Va is *assignable* to a target of type Ty — for example, the r
 14. Va is a `constset` with a backing type declared `inline` and Ty is that backing type.
 15. Va is a vector type and Ty is the corresponding array type with the same element type and length, or vice versa.
 16. Va is a slice type and Ty is `void*` or a pointer to the element type of Va.
+17. Ty is a vector type, Va is a boolean, integer, floating-point, pointer, function pointer, `typeid` or `fault` type (or an `inline` typedef or constset of one, by rules 13 and 14), and Va is assignable to the element type of Ty. The value is converted to the element type and replicated into every element. Because the element conversion follows the ordinary rules, a literal converts to a vector whose element type is a `typedef` only if the typedef is declared `@constinit`; this holds for variable initializers, including those of optional type, as well as for assignments, arguments and return values.
+
+```c3
+typedef MyInt = int;
+typedef MyConstInt @constinit = int;
+fn void f(float[<2>] x) {}
+
+int i = 1;
+int[<4>] a = 1;          // { 1, 1, 1, 1 }
+long[<2>] b = i;         // widening, then replication
+f(i);                    // ok
+MyConstInt[<4>] c = 1;   // ok, @constinit
+MyInt[<4>] d = 1;        // error: requires an explicit cast
+```
 
 Outside these cases, conversion requires an explicit cast.
 
@@ -1823,7 +1837,8 @@ The following are not lvalues, and are also rejected as the operand of `++` and 
 
 * a method or macro named through a value, such as `v.method` or `x.hash`;
 * the `.ordinal` of an enum value;
-* an associated value of an enum value, or any element, member, or vector component of one, such as `c.val`, `c.arr[0]` or `c.pt.x`.
+* an associated value of an enum value, or any element, member, or vector component of one, such as `c.val`, `c.arr[0]` or `c.pt.x`;
+* a dereference of a pointer that is known at compile time to refer to the storage of a constant, or to an element or member of one, such as `*&C`, `*(int*)&C`, `*&C[0]` or `*S.ptr` where `C` and `S` are constants. Modifying a typed constant through a pointer that is not known to refer to it is undefined behaviour (see *Typed constants*).
 
 A compound assignment `lvalue op= expression` is equivalent in effect to `lvalue = lvalue op expression`, except that the lvalue is evaluated only once.
 
@@ -1837,7 +1852,7 @@ A cast is permitted between any two types for which a conversion is defined; the
 
 ### Constant expressions
 
-A *constant expression* is an expression whose value can be determined at compile time. The expression must not depend on runtime state and may use only operators and operand forms with defined compile-time semantics. The complete rules are described in *Compile-time evaluation*. Constant expressions are required in contexts such as array sizes, the values of named constants, default parameter values, attribute arguments, and the conditions of `$if`, `$for`, and other compile-time control structures.
+A *constant expression* is an expression whose value can be determined at compile time. The expression must not depend on runtime state and may use only operators and operand forms with defined compile-time semantics. The complete rules are described in *Compile-time evaluation*. Constant expressions are required in contexts such as array sizes, the values of named constants, attribute arguments, and the conditions of `$if`, `$for`, and other compile-time control structures.
 
 ### Lambda expressions
 
@@ -2261,7 +2276,7 @@ The parameter forms involving `HASH_IDENT`, `&IDENTIFIER`, `CT_IDENT`, and untyp
 
 ### Default arguments
 
-A function parameter may carry a default value, written as `= expression`. The expression must be a constant expression and is evaluated at the call site whenever the corresponding argument is omitted. Default arguments are matched positionally: once a parameter with a default begins the trailing portion of the parameter list, every subsequent positional parameter must also have a default.
+A function parameter may carry a default value, written as `= expression`. The expression need not be constant; it is evaluated at the call site whenever the corresponding argument is omitted. Names in the expression are resolved in the scope of the function declaration, never in the scope of the caller: neither the caller's locals nor the function's other parameters are visible to it. Compile-time builtins such as `$$LINE`, `$$FILE` and `$$FUNC` refer to the call site. A default expression that is not valid in the scope of the declaration is an error even if no call uses it. Default arguments are matched positionally: once a parameter with a default begins the trailing portion of the parameter list, every subsequent positional parameter must also have a default.
 
 The special form `= ...` indicates that the parameter defaults to the value of the surrounding variadic argument pack and is valid only in macro-style contexts.
 
@@ -4058,6 +4073,7 @@ The following operations are *checked* in safe mode (they trap the program with 
 
 * **Array, vector and slice indexing out of bounds.** An index `i` for an array, vector or slice of length `n` is in bounds when `0 <= i < n`. An out-of-bounds index traps in safe mode and is UB in fast mode.
 * **Pointer dereference of a null pointer.** `*p` or `p[i]` when `p == null` traps in safe mode and is UB in fast mode.
+* **Pointer dereference of a misaligned pointer.** `*p` when the address in `p` is not a multiple of the alignment of the pointee type traps in safe mode and is UB in fast mode. This includes a pointer obtained by casting the address of a variable with a lower alignment, such as `*(uint*)&b` where `b` is a `char[4]`.
 * **Integer division and remainder by zero.** `a / 0` and `a % 0` on integer operands trap in safe mode and are UB in fast mode.
 * **`assert` failure.** A failed `assert` statement traps in safe mode. In fast mode, the compiler may treat the asserted condition as a hint and optimize accordingly; reaching a program point where the asserted condition is false is UB.
 
