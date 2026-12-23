@@ -39,35 +39,20 @@ To exclude a specific section, add `{ data-search-exclude }` after the heading (
 
 ## Setup
 
-### 1. Using `uv`
+### Run a local preview
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). The site requires Python 3.12 or newer. From the repository root, run:
+
 ```bash
 uv run mkdocs serve
 ```
 
+### Build for Deployment
 
-### 2. Manual Setup (pip)
-If you prefer using standard `pip`:
-
-```bash
-# Create and activate a virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies from pyproject.toml
-pip install .
-
-# Run server
-mkdocs serve
-```
-
-
-### 3. Build for Deployment
 To generate the static HTML files:
 
 ```bash
 uv run mkdocs build
-# or
-mkdocs build
 ```
 The output will be in the `site/` folder.
 
