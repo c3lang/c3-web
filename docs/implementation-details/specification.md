@@ -803,6 +803,15 @@ bitstruct_decl ::= "bitstruct" TYPE_IDENT ("(" type ("," type)* ")")? ":" type g
 
 The backing type is either an integer type, a character array, or a typedef whose underlying type is one of these. Each field of a bitstruct must be an integer type or `bool`; each field specifies a single bit position or an inclusive bit range within the backing storage.
 
+The name of the backing type may not be followed by generic arguments, since the `{` would be ambiguous with the start of the bitstruct body. Use an alias to name an instantiation of a generic type:
+
+```
+bitstruct Flags : Num{int} { ... }    // ERROR
+
+alias NumInt = Num{int};
+bitstruct Flags : NumInt { ... }      // Ok
+```
+
 A bitstruct field is not addressable.
 
 By default, fields of a bitstruct may not overlap. The `@overlap` attribute permits overlapping ranges. Endianness of the underlying storage follows the host system by default, but may be set explicitly with `@bigendian` or `@littleendian`.
@@ -888,6 +897,8 @@ enum_decl ::= "enum" TYPE_IDENT ("(" type ("," type)* ")")? (":" type? enum_para
 
 Each enum value has an *ordinal*: its position in the declaration, beginning at zero. Ordinals are consecutive; an enum type defines no gaps.
 
+As for a bitstruct, the name of the backing type may not be followed by generic arguments: `enum Foo : Num{int} { ... }` is an error.
+
 If a parameter list follows the backing type, each declared value supplies a value for each associated parameter; these are accessed through the value as if they were fields. Associated values are constant: they may be read and their address taken, but they may not be assigned to (see *Assignment expressions*).
 
 An enum is converted to and from its ordinal via the properties `.ordinal` and `from_ordinal`; explicit casts to and from the backing integer type are also permitted. `.ordinal` yields a value: it may not be assigned to and its address may not be taken.
@@ -901,6 +912,8 @@ constset_decl ::= "constset" TYPE_IDENT ("(" type ("," type)* ")")? (":" "inline
 ```
 
 If the backing type is omitted, it is taken to be `int`. Values that are not explicitly assigned take the value of the previous value plus one.
+
+As for a bitstruct, the name of the backing type may not be followed by generic arguments: `constset Foo : Num{int} { ... }` is an error.
 
 Unlike `enum`, a constset has no ordinal: its values are those of its constants. Constdef values do not implicitly convert to or from the backing type; conversions are made by explicit cast unless `inline` is given on the backing type, in which case values convert implicitly *to* the backing type.
 
@@ -979,12 +992,21 @@ The `alias` keyword is also used to introduce aliases for functions, variables, 
 An interface type names a set of method signatures:
 
 ```
-interface_decl ::= "interface" TYPE_IDENT (":" type ("," type)*)? generic_decl? attributes? "{" interface_body "}"
+interface_decl ::= "interface" TYPE_IDENT (":" type_name ("," type_name)*)? generic_decl? attributes? "{" interface_body "}"
 ```
 
 Each entry in the body is a method signature giving a name, return type, and parameter list. A signature marked `@optional` need not be implemented by every type that implements the interface.
 
 An interface value has the same representation as `any`: a pointer paired with a `typeid`. Its size is twice the pointer width; its alignment is the pointer alignment. An implementing type must satisfy the method requirements of the interface and all interfaces it extends.
+
+The interfaces an interface extends are listed after the `:`. A generic instantiation may not appear in this list, since the `{` would be ambiguous with the start of the interface body. Use an alias to extend an instantiation of a generic interface:
+
+```
+interface Foo : Bar{int} { ... }    // ERROR
+
+alias BarInt = Bar{int};
+interface Foo : BarInt { ... }      // Ok
+```
 
 Any user-defined type — struct, union, bitstruct, enum, constset, or typedef — may implement one or more interfaces. The interface list is given in parentheses after the type name in the type declaration, and each non-optional method must be provided as a `@dynamic` method. Aliases may not implement interfaces, as they introduce no new type. A value of an implementing type implicitly converts to the interface type. Conversion from an interface to a concrete type, or from `any` to an interface, is explicit and may fail at runtime.
 
@@ -2708,9 +2730,9 @@ struct Foo <Ty>
     Ty t;
 }
 
-fn Ty Foo.foo(self) @if(Ty.kindof == TypeKind.SIGNED_INT);
+fn Ty Foo.foo(self) @if(Ty::kind == TypeKind.SIGNED_INT)
 {
-    return self.t
+    return self.t;
 }
 ```
 
@@ -3431,7 +3453,7 @@ The accepted set of parameter kinds is fixed: type parameters and value paramete
 ```
 <*
  @require $defined((Tu)1)
- @require Ty.kindof == TypeKind.SIGNED_INT
+ @require Ty::kind == TypeKind.SIGNED_INT
 *>
 module vector <Ty, Tu>;
 ```
