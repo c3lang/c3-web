@@ -338,10 +338,10 @@ The keyword `null` is the literal pointer value whose address is zero. Its type 
 A constant is an immutable, named value. A constant declaration binds a `CONST_IDENT` to the value of its initializer.
 
 ```
-const_decl ::= "const" type? CONST_IDENT attributes? ("=" expression)?
+const_decl ::= "const" type? CONST_IDENT generic_decl? attributes? ("=" expression)?
 ```
 
-A constant declaration binds exactly one name and is terminated by a semicolon. It may appear at module level or within the body of a function.
+A constant declaration binds exactly one name and is terminated by a semicolon. It may appear at module level or within the body of a function. A `generic_decl` is only permitted at module level.
 
 A constant declaration falls into one of three categories. A declaration preceded by `extern` declares an *extern constant*; the `extern` prefix is permitted only at module level, and the declaration has no initializer. A declaration that is not extern and specifies a type declares a *typed constant*. A declaration that is not extern and omits the type declares an *untyped constant*. A non-extern declaration must have an initializer.
 
@@ -442,15 +442,38 @@ A separate kind of declaration introduces *compile-time variables*, which exist 
 
 A variable declaration may carry attributes. The applicable attributes are listed in *Attributes*. Visibility of a global variable is controlled by `@public`, `@private`, and `@local`; see *Modules*.
 
+### Declaring several variables
+
+A single declaration of a global, extern global, or local variable may bind several names by separating them with commas. It is equivalent to declaring each variable separately, in the same order, with the same type, the same `extern`, `static` or `tlocal` modifier, and the same attributes:
+
+```
+int a, b @private;
+extern tlocal int c, d;
+
+// Equivalent to:
+int a @private;
+int b @private;
+extern tlocal int c;
+extern tlocal int d;
+```
+
+The attributes are placed after the last name and apply to every name in the declaration. An attribute may not be placed after any other name.
+
+A local declaration may also bind compile-time variables, freely mixed with other names: `int a, $b, c;`. Attributes only apply to the names that are not compile-time variables, and may not be used if the last name is a compile-time variable.
+
+If the declaration has generic parameters, all its variables belong to the same generic group; see *Generic groups*.
+
+A declaration that binds several names may not have an initializer.
+
 ### Global variables
 
 A global variable is declared at module level.
 
 ```
-global_var_decl ::= "tlocal"? type IDENT ("," IDENT)* attributes? ("=" expression)? ";"
+global_var_decl ::= "tlocal"? type IDENT ("," IDENT)* generic_decl? attributes? ("=" expression)? ";"
 ```
 
-The type is required. Each name must be an `IDENTIFIER`. A single declaration may bind several names by separating them with commas; a declaration that binds multiple names may not have an initializer.
+The type is required. Each name must be an `IDENTIFIER`. A declaration may bind several names; see *Declaring several variables*.
 
 The initializer, if present, must be a constant expression (see *Constant expressions*). It may be either a compile-time or a runtime constant.
 
@@ -463,7 +486,7 @@ A global variable preceded by `extern` is an *extern global variable*; see *Exte
 An *extern global variable* is a global variable whose definition is provided elsewhere and resolved at link time. It is declared with the `extern` prefix and has no initializer.
 
 ```
-extern_global_var_decl ::= "extern" "tlocal"? type IDENT ("," IDENT)* attributes? ";"
+extern_global_var_decl ::= "extern" "tlocal"? type IDENT ("," IDENT)* generic_decl? attributes? ";"
 ```
 
 ```
@@ -477,11 +500,13 @@ An extern global variable must specify a type. It is otherwise subject to the sa
 A local variable is declared within the body of a function.
 
 ```
-local_var_decl ::= type IDENT ("," IDENT)* attributes? ("=" expression)? ";"
+local_var_decl ::= type IDENT attributes? ("=" expression)? ";"
+                 | type local_name ("," local_name)+ attributes? ";"
                  | "var" IDENT attributes? "=" expression ";"
+local_name     ::= IDENT | CT_IDENT
 ```
 
-In the first form the type is given explicitly. A single declaration may bind several names by separating them with commas; a declaration that binds multiple names may not have an initializer. In the second form the keyword `var` introduces the declaration and the type is inferred from the initializer; the initializer is required, and only a single name may be bound.
+In the first two forms the type is given explicitly. The second form binds several names; see *Declaring several variables*. In the third form the keyword `var` introduces the declaration and the type is inferred from the initializer; the initializer is required, and only a single name may be bound.
 
 The initializer is an expression. It need not be constant.
 
@@ -538,6 +563,8 @@ ct_var_decl ::= "var" CT_IDENT ("=" expression)? ";"
               | "var" CT_TYPE_IDENT ("=" expression)? ";"
               | type CT_IDENT ("=" expression)? ";"
 ```
+
+With an explicit type, a declaration may also bind several names; see *Declaring several variables*.
 
 A compile-time value variable may be introduced in one of three forms:
 
@@ -720,7 +747,7 @@ A compiler may impose a maximum total bit width on a vector. The limit is at lea
 A struct type is a named sequence of fields stored in declaration order:
 
 ```
-struct_decl ::= "struct" TYPE_IDENT ("(" type ("," type)* ")")? attributes? "{" struct_body "}"
+struct_decl ::= "struct" TYPE_IDENT ("(" type ("," type)* ")")? generic_decl? attributes? "{" struct_body "}"
 ```
 
 (The full grammar of `struct_union_body` is given in *Declarations*.)
@@ -729,7 +756,9 @@ A struct must declare at least one member. A flexible array member (see below) d
 
 Field access uses dot notation. The dot operator also applies to a single level of pointer-to-struct: if `p` is of type `St*` and `f` is a field of `St`, then `p.f` denotes the field of the pointee.
 
-A field may be declared `inline`. Such a field designates an *inline member*: values of the struct then implicitly convert to the type of that field, and methods of that type are accessible through the enclosing struct. See *Properties of types and values*.
+A single field declaration may bind several names by separating them with commas. Attributes placed after the last name apply to every field in the declaration, so `char a, b @align(16);` aligns both `a` and `b`. An attribute may not be placed after any other name. The same applies to the fields of a union.
+
+A field may be declared `inline`; such a declaration may bind only a single name. Such a field designates an *inline member*: values of the struct then implicitly convert to the type of that field, and methods of that type are accessible through the enclosing struct. See *Properties of types and values*.
 
 Anonymous nested structs and unions are permitted, following C99 conventions.
 
@@ -746,7 +775,7 @@ A struct containing a flexible array member may not be embedded as a field of an
 A union type is declared like a struct, but its fields share storage:
 
 ```
-union_decl ::= "union" TYPE_IDENT ("(" type ("," type)* ")")? attributes? "{" struct_union_body "}"
+union_decl ::= "union" TYPE_IDENT ("(" type ("," type)* ")")? generic_decl? attributes? "{" struct_union_body "}"
 ```
 
 A union must declare at least one member.
@@ -769,7 +798,7 @@ Anonymous nested structs and unions are permitted, as in struct types.
 A bitstruct type is a struct whose fields occupy specified bit ranges within a backing storage:
 
 ```
-bitstruct_decl ::= "bitstruct" TYPE_IDENT ("(" type ("," type)* ")")? ":" type attributes? "{" bitstruct_body "}"
+bitstruct_decl ::= "bitstruct" TYPE_IDENT ("(" type ("," type)* ")")? ":" type generic_decl? attributes? "{" bitstruct_body "}"
 ```
 
 The backing type is either an integer type, a character array, or a typedef whose underlying type is one of these. Each field of a bitstruct must be an integer type or `bool`; each field specifies a single bit position or an inclusive bit range within the backing storage.
@@ -854,7 +883,7 @@ Programs that need a specific wire format should choose one backing — typicall
 An enum type is a finite ordered set of named values, optionally backed by an integer type and optionally carrying associated values:
 
 ```
-enum_decl ::= "enum" TYPE_IDENT ("(" type ("," type)* ")")? (":" type? enum_param_list?)? attributes? "{" enum_body "}"
+enum_decl ::= "enum" TYPE_IDENT ("(" type ("," type)* ")")? (":" type? enum_param_list?)? generic_decl? attributes? "{" enum_body "}"
 ```
 
 Each enum value has an *ordinal*: its position in the declaration, beginning at zero. Ordinals are consecutive; an enum type defines no gaps.
@@ -868,7 +897,7 @@ An enum is converted to and from its ordinal via the properties `.ordinal` and `
 A `constset` declaration introduces a *constset type*: a set of named constants of a backing type, with explicitly chosen values that need not be consecutive.
 
 ```
-constset_decl ::= "constset" TYPE_IDENT ("(" type ("," type)* ")")? (":" "inline"? type)? attributes? "{" constset_body "}"
+constset_decl ::= "constset" TYPE_IDENT ("(" type ("," type)* ")")? (":" "inline"? type)? generic_decl? attributes? "{" constset_body "}"
 ```
 
 If the backing type is omitted, it is taken to be `int`. Values that are not explicitly assigned take the value of the previous value plus one.
@@ -882,10 +911,10 @@ A `constset` declaration may carry the attribute `@constinit` to permit literals
 The type `fault` is the type of fault values. Fault values are declared with `excuse`:
 
 ```
-fault_decl ::= "excuse" CONST_IDENT ("," CONST_IDENT)* attributes? ";"
+excuse IO_ERROR, NOT_FOUND;
 ```
 
-Each declared name is a value of type `fault`. Fault values are used as the *excuse* of an empty optional and are described further under *Optionals and faults*.
+The syntax is given in *Fault value declarations*. Each declared name is a value of type `fault`. Fault values are used as the *excuse* of an empty optional and are described further under *Optionals and faults*.
 
 The `fault` type has the alignment, size, and underlying representation of `uptr`. The zero fault value — the absence of a fault — may be produced implicitly by casting from `null` or from `{}`. An optional constructed from the zero fault value carries the fault state but holds no useful underlying value; subsequent operations on it propagate the fault and produce unspecified underlying values.
 
@@ -924,7 +953,7 @@ A value of an aliased function type holds the address of a function (or `null`).
 A `typedef` declaration introduces a new type derived from an existing type:
 
 ```
-typedef_decl ::= "typedef" TYPE_IDENT ("(" type ("," type)* ")")? attributes? "=" "inline"? type ";"
+typedef_decl ::= "typedef" TYPE_IDENT ("(" type ("," type)* ")")? generic_decl? attributes? "=" "inline"? type ";"
 ```
 
 The new type is distinct from its underlying type: values of one do not implicitly convert to the other. Literals do not implicitly convert to a typedef type unless the typedef carries the `@constinit` attribute.
@@ -938,7 +967,7 @@ A typedef type has its own method set, and methods, attributes, and operator ove
 An `alias` declaration introduces a new name for an existing type:
 
 ```
-type_alias_decl ::= "alias" TYPE_IDENT attributes? "=" type ";"
+type_alias_decl ::= "alias" TYPE_IDENT generic_decl? attributes? "=" type ";"
 ```
 
 A type alias is fully equivalent to its underlying type; the two are interchangeable in every context. Unlike a `typedef`, an alias does not introduce a new type.
@@ -950,7 +979,7 @@ The `alias` keyword is also used to introduce aliases for functions, variables, 
 An interface type names a set of method signatures:
 
 ```
-interface_decl ::= "interface" TYPE_IDENT (":" type ("," type)*)? attributes? "{" interface_body "}"
+interface_decl ::= "interface" TYPE_IDENT (":" type ("," type)*)? generic_decl? attributes? "{" interface_body "}"
 ```
 
 Each entry in the body is a method signature giving a name, return type, and parameter list. A signature marked `@optional` need not be implemented by every type that implements the interface.
@@ -1334,19 +1363,24 @@ The runtime block scope structure and the compile-time block scope structure are
 Each `module` declaration in source code opens a *module section*. A single file may contain multiple sections, including sections for different modules, and a single module may span multiple files and multiple sections within each file.
 
 ```
-module_section   ::= "module" path module_attributes? ";"
-module_attributes ::= ("@private" | "@local" | "@public" | "@feat" "(" feat_expr ")" | generic_params)+
-generic_params   ::= "<" generic_param ("," generic_param)* ">"
-generic_param    ::= TYPE_IDENT | CONST_IDENT
+module_section    ::= "module" path generic_decl? module_attributes? ";"
+module_attributes ::= ("@private" | "@local" | "@public" | "@feat" "(" feat_expr ")" | "@test" | "@benchmark")+
+generic_decl      ::= generic_params | generic_extension
+generic_params    ::= "<" generic_param ("," generic_param)* ">"
+generic_param     ::= TYPE_IDENT | type? CONST_IDENT
+generic_extension ::= "<" "." generic_name ">"
+generic_name      ::= TYPE_IDENT | CONST_IDENT | IDENTIFIER | AT_IDENT
 ```
 
-A module section may carry attributes that apply as defaults to every declaration within the section:
+A module section may carry attributes and a `generic_decl` that apply as defaults to every declaration within the section:
 
 * `@private` — declarations are `@private` by default; visible only within the same module.
 * `@local` — declarations are `@local` by default; visible only within the same file.
 * `@public` — declarations are `@public` by default; used to restore public visibility within a file whose other sections declare a more restrictive default.
 * `@feat(features)` — the section is compiled only when the feature-list is satisfied by the compiler's active feature set (see *Top-level conditional compilation*).
-* `<Ty>`, `<Ty, Tu>`, `<Ty, VALUE>`, ... — a shorthand adding the listed parameter list to every declaration in the section that supports parameterization. A type parameter is a `TYPE_IDENT`; a compile-time value parameter is a `CONST_IDENT`. Declaration kinds that cannot be parameterized, such as `excuse`, are permitted in the section but are unaffected by the parameter list. See *Generics*.
+* `@test`, `@benchmark` — every function in the section is a test or benchmark function (see *Testing and benchmarking*).
+* `<Ty>`, `<Ty, Tu>`, `<Ty, VALUE>`, ... — makes the section generic: every declaration in the section that supports parameterization becomes a member of one generic group with the listed parameters. A type parameter is a `TYPE_IDENT`; a compile-time value parameter is a `CONST_IDENT`, optionally preceded by its type. Declaration kinds that cannot be parameterized, such as `excuse`, are permitted in the section but are unaffected by the parameter list. See *Generic groups*.
+* `<.name>` — every declaration in the section that supports parameterization extends the generic group of the declaration `name`. See *Generic groups*.
 
 Multiple attributes may be combined on a single section. Within a section, an individual declaration may override the section default — for example, `@public` on a declaration reverses a section default of `@private`.
 
@@ -1431,7 +1465,7 @@ alias_type_decl ::= "alias" TYPE_IDENT generic_decl? attributes? "=" type_expr "
 
 A type alias does not introduce a new type and does not have its own method set; references through the alias are equivalent to references through the underlying type's name. A type alias may not independently implement interfaces.
 
-A type alias may itself be generic, by including a `generic_decl` parameter list between the alias name and the `=`. The parameters are in scope on the right-hand side. For example:
+A type alias may itself be generic, by including a `generic_decl` between the alias name and the `=`. The parameters are in scope on the right-hand side. For example:
 
 ```
 alias IntList = List{int};
@@ -1486,11 +1520,13 @@ The lexical-kind matching rule above applies to every branch: each branch of the
 An *excuse* declaration introduces one or more named values of the built-in type `fault`.
 
 ```
-faultdef_decl    ::= "excuse" fault_definition ("," fault_definition)* ","? ";"
+faultdef_decl    ::= "excuse" fault_list ";"
+                   | "excuse" "{" fault_list "}"
+fault_list       ::= fault_definition ("," fault_definition)* ","?
 fault_definition ::= CONST_IDENT attributes?
 ```
 
-Each `fault_definition` introduces a distinct value of type `fault`. The values are visible at module scope and obey the standard visibility rules. Each fault value may carry its own attributes. A trailing comma after the last `fault_definition` is permitted.
+Each `fault_definition` introduces a distinct value of type `fault`. The values are visible at module scope and obey the standard visibility rules. Each fault value may carry its own attributes. Unlike in a variable declaration, an attribute applies only to the name it follows: in `excuse IO_ERROR, NOT_FOUND @private;` only `NOT_FOUND` is private. A trailing comma after the last `fault_definition` is permitted.
 
 A excuse does not introduce a new type — all values declared by `excuse` have type `fault`, and any fault value from any module is comparable and assignable to a `fault`-typed variable.
 
@@ -1935,8 +1971,10 @@ If the expression is a call to a function or macro whose return type is an optio
 A local declaration statement introduces a local variable, a static or thread-local variable, an inferred-type variable, or a local constant. The full syntax and semantics are in *Variables* and *Constants*.
 
 ```
-local_declaration_statement   ::= local_storage? optional_type local_decl_after_type ("," local_decl_after_type)* ";"
+local_declaration_statement   ::= local_storage? optional_type (local_decl_after_type | local_multi_decl) ";"
 local_storage                 ::= "static" | "tlocal"
+local_multi_decl              ::= (local_name ",")+ (IDENTIFIER attributes? | CT_IDENT)
+local_name                    ::= IDENTIFIER | CT_IDENT
 local_decl_after_type         ::= IDENTIFIER attributes? ("=" expression)?
                                 | CT_IDENT ("=" constant_expression)?
 var_statement                 ::= "var" (IDENTIFIER attributes? "=" expression
@@ -2661,7 +2699,7 @@ Applying `@feat` to a module section (see *Blocks and scope*) applies the same t
 
 #### The `@if` attribute
 
-`@if(condition)` is permitted on parameterized declarations — declarations that carry generic parameters, either directly, by being a method of a generic type, or through the shorthand on their enclosing module section (see *Generics*) — and is evaluated at instantiation time. The condition is a compile-time boolean expression that may refer to the declaration's generic parameters. When the condition is false, the declaration is omitted from the instantiation; when true, it participates as an ordinary declaration.
+`@if(condition)` is permitted on parameterized declarations — declarations that are members of a generic group, either directly, by being a method of a generic type, or through their enclosing module section (see *Generics*) — and is evaluated at instantiation time. The condition is a compile-time boolean expression that may refer to the declaration's generic parameters. When the condition is false, the declaration is omitted from the instantiation; when true, it participates as an ordinary declaration.
 
 ```c3
 
@@ -2872,7 +2910,7 @@ attributes ::= attribute attribute*
 attribute  ::= AT_IDENT ("(" expression_list? ")")?
 ```
 
-Each declaration form specifies the precise position where its attribute list may appear (see *Declarations*, *Functions and methods*, *Variables*, *Types*). The arguments of an attribute are constant expressions; their kinds and number depend on the specific attribute. Most attributes accept zero or one argument; the attributes `@link`, `@tag`, and `@wasm` accept additional arguments as described in their entries below.
+Each declaration form specifies the precise position where its attribute list may appear (see *Declarations*, *Functions and methods*, *Variables*, *Types*). When a declaration binds several variables or fields, attributes at the end apply to all of them; see *Declaring several variables*. The arguments of an attribute are constant expressions; their kinds and number depend on the specific attribute. Most attributes accept zero or one argument; the attributes `@link`, `@tag`, and `@wasm` accept additional arguments as described in their entries below.
 
 ### Built-in attributes
 
@@ -3021,7 +3059,7 @@ A small subset of attributes appears on `import` declarations rather than on ent
 An *attribute definition* introduces a user-defined attribute that expands to one or more built-in attributes. It is a top-level declaration:
 
 ```
-attrmacro_decl ::= "attrmacro" AT_TYPE_IDENT ("(" parameter_list? ")")? attribute_list? ("=" attribute_list)? ";" 
+attrmacro_decl ::= "attrmacro" AT_TYPE_IDENT ("(" parameter_list? ")")? generic_decl? attribute_list? ("=" attribute_list)? ";" 
 attribute_list ::= attribute ("," attribute)*
 ```
 
@@ -3241,12 +3279,25 @@ A parameter list `<param ("," param)*>` introduces one or more parameters of the
 * A *type parameter* (`TYPE_IDENT`) names a type that is supplied at instantiation. Within the parameterized scope, the parameter is usable wherever a type is valid.
 * A *value parameter* (`CONST_IDENT`) names a compile-time-constant value supplied at instantiation. The value's type must be an integer, boolean, enum, or fault type. Within the parameterized scope, the parameter is usable wherever a compile-time constant of the appropriate type is valid.
 
+A value parameter may be preceded by a type, as in `<Ty, usz SIZE>`. It is then a *typed value parameter*: the argument is implicitly converted to that type, and it is an error if the conversion is not permitted. Arguments that are equal after the conversion denote the same instantiation. The type must be an integer, boolean, enum or fault type, or a typedef or constset with such an underlying type. It may not be an optional, nor another parameter of the same parameter list: `<Ty, Ty VALUE>` is an error. A value parameter without a type accepts a constant of any of the permitted types.
+
+```
+enum Mode { READ, WRITE }
+
+struct Buffer <Ty, usz SIZE, Mode MODE> { Ty[SIZE] data; }
+
+Buffer{int, 16, WRITE} b;     // SIZE is a usz, and WRITE is inferred to be Mode.WRITE
+Buffer{int, 16, 1} c;         // ERROR: 1 does not implicitly convert to Mode
+```
+
 A parameter list may appear in two positions:
 
-* On a **module section**, immediately after the module path: `module vector <Ty, Tu>;`. This form is purely a shorthand: every declaration inside the section receives the same parameter list, exactly as if it had been written individually.
-* On an **individual declaration** — a type, function, or macro — between the declared name and the rest of the form: `struct Foo <Ty> { ... }`, `fn Ty add(Ty a, Ty b) <Ty> { ... }`.
+* On a **module section**, immediately after the module path: `module vector <Ty, Tu>;`. The declarations in the section share these parameters and form a single generic group.
+* On an **individual declaration** — a type, alias, function, macro, constant, or global variable — immediately before the attributes of the declaration: `struct Foo <Ty> { ... }`, `fn Ty add(Ty a, Ty b) <Ty> { ... }`. The declaration forms a generic group of its own.
 
-The two forms are equivalent. The following are interchangeable:
+In both positions, a *generic extension* `<.name>` may be used in place of the parameter list. It introduces no parameters, but adds the declaration, or the declarations of the section, to the generic group of `name` (see *Generic groups*).
+
+The following are equivalent:
 
 ```
 module my_module <Ty>;
@@ -3261,34 +3312,78 @@ module my_module;
 
 struct MyStruct <Ty> { Ty a, b; }
 
-fn Ty square(Ty t) <Ty> { return t * t; }
+fn Ty square(Ty t) <.MyStruct> { return t * t; }
 ```
 
-### Grouping of parameterized declarations
+### Generic groups
 
-Within a single module, two parameterized declarations belong to the **same generic unit** when they share the *number* of parameters *and* the *names* of those parameters. Members of the same generic unit are instantiated *together*: a use of one member triggers instantiation of every other member of the unit.
+Every parameterized declaration belongs to exactly one *generic group*. The members of a group share the same parameters and are instantiated *together*: a use of one member triggers instantiation of every other member of the group with the same arguments.
+
+A generic group is *created* by a parameter list:
+
+* A parameter list on a module section creates one group. Its members are the declarations in the section that support parameterization and have no parameter list of their own.
+* A parameter list on an individual declaration creates one group with that declaration as its member. If the declaration declares several variables, all of them are members. This also applies inside a module section that has a `generic_decl`: the declaration then belongs to its own group rather than to the group of the section.
+
+Each parameter list creates a new group. Two parameter lists never denote the same group, even if they are identical and appear in the same module.
+
+A generic group is *extended* by a generic extension `<.name>`, on an individual declaration or on a module section. When it is used on a module section, every declaration in the section that supports parameterization, and has no parameter list of its own, is added to the group.
 
 ```
 module abc;
 
-// Generic unit 1: parameterized by <Test>
-fn Test test1(Test a) <Test> { return a + 1; }
+// Creates group 1, with the parameter Test
 struct Foo <Test> { Test a; }
-fn Foo test2(Test b) <Test> { return (Foo) { .a = b }; }
 
-// Generic unit 2: parameterized by <Test2> — a different parameter name
-fn Test2 test3(Test2 a) <Test2> { return a * a; }
+// Extend group 1
+fn Test test1(Test a) <.Foo> { return a + 1; }
+fn Foo test2(Test b) <.Foo> { return (Foo) { .a = b }; }
+
+// Creates group 2: it is unrelated to group 1, despite the identical parameter list
+fn Test test3(Test a) <Test> { return a * a; }
 
 fn void main()
 {
     Foo{int} a;        // Instantiates Foo, test1, and test2 for <int>.
-                       // Does not instantiate test3, which is in a different unit.
+                       // Does not instantiate test3, which is in a different group.
 }
 ```
 
-A use of any member of the unit causes every member of that unit to be instantiated for the same argument tuple. This differs from C++, where each template is individually instantiated on demand; in C3, sibling members of a generic unit are kept in lock-step.
+The following rules apply to a generic extension `<.name>`:
 
-Declarations in *different* modules do not group, even if their parameter names and counts agree.
+* `name` must be a declaration in the same module which is a member of the group through a parameter list, either its own or the one of its module section. It may not itself be a member through a generic extension.
+* `name` may be declared in a different section or file than the extension, and the order of the declarations is not significant. A `@local` declaration can only be extended from within its own module section.
+* The parameters of the group are in scope in the extending declaration, under the names given where the group was created.
+* The extending declaration may not have a higher visibility than `name`.
+* A generic extension may not be used on a declaration inside a module section that itself has a parameter list or a generic extension.
+* `@require` constraints may not be placed on a module section with a generic extension, nor on a declaration which is a member of the group through one. They belong to the parameter list that creates the group. Functions, macros and function pointer type aliases are the exception, since their contracts do not apply to the group (see *Constraints on parameters*).
+
+An attribute definition with a `generic_decl` can only be used by other members of its group, since there is no syntax for supplying arguments to an attribute. It may not be the `name` of a generic extension.
+
+A method cannot have a `generic_decl`. It belongs to the group of its type, see *Methods on parameterized types*.
+
+Within a group, members refer to each other by name without arguments, which denotes the member in the same instantiation. Every other reference to a parameterized declaration, including one from a different group with the same parameter names, must supply the arguments explicitly, unless they can be inferred from an expected type that is itself an instantiation, as in `Foo{int} f = (Foo) { 1 };`:
+
+```
+struct Foo <Ty> { Ty a; }
+
+struct Bar <.Foo> { Foo f; }       // Same group: Foo denotes Foo{Ty}
+struct Baz <Ty>   { Foo{Ty} f; }   // Different group: the arguments are required
+```
+
+Members of a group are always instantiated in lock-step. This differs from C++, where each template is individually instantiated on demand.
+
+#### Functions that cannot create a group
+
+A function with any of the attributes `@init`, `@finalizer`, `@test` or `@benchmark` may not create a generic group. This includes a function that is a test or a benchmark because its module section has the `@test` or `@benchmark` attribute. Such a function is normally only invoked implicitly, so in a group of its own nothing would cause it to be instantiated.
+
+It may be a member of a generic group created by another declaration or by a module section. The function is then instantiated with the rest of the group, and it runs once for each instantiation:
+
+```
+struct Foo <Ty> { Ty a; }
+
+fn void setup() <.Foo> @init { ... }     // Runs at startup, once for each instantiation of Foo
+fn void setup2() <Ty> @init { ... }      // ERROR: it would create a generic group
+```
 
 ### Instantiation
 
@@ -3308,7 +3403,7 @@ test {int, double} (1.0, &g);
 
 Each distinct argument tuple yields a separate instantiation. Two instantiations with structurally equal argument tuples are the same entity.
 
-The argument count must match the parameter count of the targeted unit; each type parameter must be supplied a type and each value parameter a compile-time constant of one of the permitted kinds.
+The argument count must match the parameter count of the targeted group; each type parameter must be supplied a type and each value parameter a compile-time constant of one of the permitted kinds, which for a typed value parameter must implicitly convert to its type.
 
 ### Aliases
 
@@ -3331,7 +3426,7 @@ A parameterized alias is rarely useful in practice, since a use of the alias's n
 
 ### Constraints on parameters
 
-The accepted set of parameter kinds is fixed: type parameters and value parameters of integer, boolean, enum, or fault type. The language imposes no further constraint at the parameter list itself. Additional constraints are expressed through *contracts* (see *Contracts*) using compile-time predicates such as `$defined`, `$Typeof`, and the type-property accessors:
+The accepted set of parameter kinds is fixed: type parameters and value parameters of integer, boolean, enum, or fault type. A value parameter may further be restricted by giving it a type (see *Forms of parameterization*). The language imposes no other constraint at the parameter list itself. Additional constraints are expressed through *contracts* (see *Contracts*) using compile-time predicates such as `$defined`, `$Typeof`, and the type-property accessors:
 
 ```
 <*
@@ -3343,7 +3438,11 @@ module vector <Ty, Tu>;
 
 A failed contract on a parameterized declaration produces a diagnostic at the point of instantiation; the diagnostic identifies the violated `@require` clause and the parameter values that caused the failure.
 
-Contracts placed on the module section and on individual parameterized type declarations combine and are evaluated together for the generic unit. Contracts on generic functions and macros are checked only when those functions or macros are themselves invoked: a contract that constrains a function's type parameter does not propagate to instantiations of a sibling generic type in the same unit.
+Constraints may only be placed where a generic group is created: on the generic module section, or on the individual declaration that creates the group. They may not be placed on a generic extension. The constraints apply to the entire group and are checked whichever member of the group is used. They do not affect any other group.
+
+A `@require` on a function, macro or function pointer type alias is not a constraint on the group, even if that declaration creates the group. It is an ordinary contract, which belongs to that declaration only and is checked when it is invoked. It may consequently be used on any function, macro or function pointer type alias in the group, including extensions.
+
+Instantiating a group analyses its functions, but not its macros. If the `@require` of a function is false for the given generic arguments alone, regardless of the arguments to the function, then the instantiation is an error even if the function is never invoked.
 
 ### Methods on parameterized types
 
@@ -3358,7 +3457,7 @@ struct Foo <Ty>
 fn Ty Foo.add(self, Ty other) => self.value + other;
 ```
 
-`Foo.add` is part of `Foo`'s generic unit and is instantiated alongside `Foo` for each argument tuple.
+`Foo.add` is part of `Foo`'s generic group and is instantiated alongside `Foo` for each argument tuple.
 
 A method may also be declared on a *specific* instantiation of a parameterized type. In that case the parameters are not in scope; the method applies only to that one instantiation:
 
@@ -3935,7 +4034,7 @@ Global variables and constants are initialized before `main` is entered. Initial
 
 1. *Static constant initialization.* Every named constant whose initializer is a constant expression takes its value as part of the program image. Such constants are available from the moment execution begins.
 2. *Static variable initialization.* Each global variable receives its initializer's value. Initializers are evaluated in an order consistent with their dependencies: if one global's initializer reads another, the dependee is initialized first. Globals with no dependency relationship may be initialized in any order. A global with no explicit initializer is zero-initialized unless it carries `@noinit` (see *Attributes*), in which case its initial contents are indeterminate.
-3. *Initializer functions.* After all globals have their initial values, every function declared with the `@init` attribute is invoked. `@init` accepts an optional priority argument; functions with a lower priority value run before those with a higher one. The relative order of `@init` functions sharing the same priority is unspecified.
+3. *Initializer functions.* After all globals have their initial values, every function declared with the `@init` attribute is invoked. `@init` accepts an optional priority argument; functions with a lower priority value run before those with a higher one. The relative order of `@init` functions sharing the same priority is unspecified. An `@init` function in a generic group is invoked once for each instantiation of the group (see *Generic groups*).
 
 `main` is entered after stage 3 completes. Any global that is read before its stage-2 initialization runs holds its zero value (or, with `@noinit`, an indeterminate value).
 
@@ -3972,8 +4071,10 @@ C3 supports test and benchmark functions as a built-in feature of the language. 
 A function declared with the `@test` attribute is a *test function*. The function's signature must be:
 
 ```
-fn void IDENTIFIER()
+fn void IDENTIFIER() generic_extension?
 ```
+
+A test function may be a member of a generic group, but may not create one (see *Generic groups*). It is then a separate test for each instantiation of the group.
 
 A test function takes no arguments and returns `void`. A clean return counts as a passed test; a runtime trap encountered during execution — from a contract violation, a failed `assert`, an unhandled fault, or any other source — counts as a failure. The standard-library test driver records the test's outcome and reports it.
 
@@ -3984,7 +4085,7 @@ A test function is compiled into the program only when the compiler is invoked i
 A function declared with the `@benchmark` attribute is a *benchmark function*. Its signature requirements parallel those of test functions:
 
 ```
-fn void IDENTIFIER()
+fn void IDENTIFIER() generic_extension?
 ```
 
 Benchmark functions are compiled into the program only in a *benchmark build*. The standard-library benchmark driver determines how each benchmark is timed and reported.

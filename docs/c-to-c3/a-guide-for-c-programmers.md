@@ -99,6 +99,12 @@ int a;
 int b = 4;
 ```
 
+Without initialization it is allowed. Attributes are placed last and apply to all the variables:
+
+```c3
+int a, b @private; // Both a and b are private
+```
+
 In conditionals, a special form of multiple declarations is allowed but each must then provide its type:
 
 ```c3

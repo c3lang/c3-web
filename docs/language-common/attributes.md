@@ -55,6 +55,8 @@ The attribute requires a string argument and cannot be used on generic declarati
 Marks the function as a benchmark function. Will be added to the list of benchmark functions when the benchmarks are run,
 otherwise the function will not be included in the compilation.
 
+From 0.8.8, a function with this attribute cannot [create a generic group](../generic-programming/generics.md#generic-groups), only be part of one, e.g. `fn void bench_foo() <.Foo> @benchmark`.
+
 ### `@bigendian`
 
 *Used for: bitstruct*
@@ -161,6 +163,8 @@ finalizer is a "best effort" attempt by the OS. During abnormal termination it i
 
 The function must be a void function taking no arguments.
 
+From 0.8.8, a function with this attribute cannot [create a generic group](../generic-programming/generics.md#generic-groups), only be part of one, e.g. `fn void cleanup() <.Foo> @finalizer`.
+
 ### `@format`
 
 *Used for: functions and macros*
@@ -192,6 +196,8 @@ being executed earlier. It is not recommended to use values less than 128 as the
 reserved and using them may interfere with standard program initialization.
 
 The function must be a void function taking no arguments.
+
+From 0.8.8, a function with this attribute cannot [create a generic group](../generic-programming/generics.md#generic-groups), only be part of one, e.g. `fn void setup() <.Foo> @init`.
 
 ### `@inline`
 
@@ -435,6 +441,8 @@ it using `$reflect`: `$reflect(my_global).has_tag("bar")`.
 Marks the function or all functions inside the module section, as a test
 function. They will be added to the list of test functions when the tests are
 run, otherwise the function(s) will not be included in the compilation.
+
+From 0.8.8, a function with this attribute cannot [create a generic group](../generic-programming/generics.md#generic-groups), only be part of one, e.g. `fn void test_foo() <.Foo> @test`.
 
 ### `@unused`
 

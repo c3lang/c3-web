@@ -536,6 +536,10 @@ fn void run_at_shutdown() @finalizer
 Note that invoking `@finalizer` is a best effort attempt by the OS and may not
 be called during abnormal shutdown.
 
+From 0.8.8, static initializers and finalizers can only be generic by being part of a
+[generic group](../generic-programming/generics.md#generic-groups) created by something else, and then
+run once for each instantiation of that group.
+
 ### Changing priority of static initializers and finalizers
 
 It is possible to provide an argument to the attributes to set the actual priority. It is recommended
