@@ -94,6 +94,7 @@ module test;
 // ❌ Don't do this!
 const State RUNNING = State.TERMINATED;
 
+// When names clash, prefer State.RUNNING over RUNNING for legibility
 test(RUNNING);       // Uses enum constant.
 test(test::RUNNING); // Uses global variable.
 test(State.RUNNING); // Uses enum constant.
