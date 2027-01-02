@@ -71,11 +71,11 @@ The post-condition uses the `@ensure` annotation. Where `return` is used to repr
  @require foo != null
  @ensure return > foo.x
 *>
-fn uint check_foo(Foo* foo)
+fn int check_foo(Foo* foo)
 {
-    uint y = abs(foo.x) + 1;
+    int y = math::abs(foo.x) + 1;
     // If we had row: foo.x = 0, then this would be a runtime contract error.
-    return y * abs(foo.x);
+    return y * math::abs(foo.x);
 }
 ```
 

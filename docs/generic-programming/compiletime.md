@@ -223,6 +223,15 @@ fn void posix_not_mac() @feat(POSIX | !MACOS)   { /* ... */ }
 
 Only feature identifiers and the operators above are permitted inside `@feat` – general compile-time expressions are not accepted.
 
+#### Declaring features with `$featdef`, 0.8.7+
+
+Features that are not built-in are declared with `$featdef`. Testing a feature that isn't declared gives a deprecation warning.
+
+```c3
+$featdef MY_FEATURE;                       // Off, unless set with -D MY_FEATURE
+$featdef DESKTOP = WIN32 | MACOS | LINUX;  // Derived from other features, cannot be set with -D
+```
+
 #### `@feat` on module sections
 
 `@feat` may be applied to a module section, in which case every declaration in the section is subject to the same feature-list test:

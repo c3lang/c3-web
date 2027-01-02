@@ -506,6 +506,7 @@ fn void example()
 }
 
 // Top-level conditional compilation of declarations uses @feat:
+$featdef MY_FEATURE;
 fn void foo() @feat(MY_FEATURE)
 {
     // ...

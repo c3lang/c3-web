@@ -86,7 +86,7 @@ fn void test(State s) { ... }
 test(RUNNING); // State.RUNNING is inferred
 ```
 
-If the `enum` without its name matches with a global in the same scope, it needs the enum name to be added as a qualifier, for example:
+If a global in the same scope has the same name as an enum constant, the enum constant is used wherever the enum can be inferred. There, the global needs its module name as a qualifier, for example:
 ```c3
 module test;
 
@@ -94,7 +94,7 @@ module test;
 // ❌ Don't do this!
 const State RUNNING = State.TERMINATED;
 
-test(RUNNING);       // Ambiguous
+test(RUNNING);       // Uses enum constant.
 test(test::RUNNING); // Uses global variable.
 test(State.RUNNING); // Uses enum constant.
 ```

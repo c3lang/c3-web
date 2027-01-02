@@ -28,6 +28,7 @@ $if $defined(x) && Y > 3:
 $endif
 
 // or
+$featdef FOO;
 int w @feat(FOO);
 ```
 

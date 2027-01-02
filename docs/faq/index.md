@@ -262,8 +262,8 @@ Function and variable names use `snake_case` (all lower case with `_` separating
 Imagine you have two methods:
 
 ```c3
-fn void Obj.func1(&self, String... args) @private {} // vaargs variant
-fn void Obj.func2(&self, Foo* pf) @private {} // Foo pointer variant
+fn void Obj.func1(&self, String... args) {} // vaargs variant
+fn void Obj.func2(&self, Foo* pf) {} // Foo pointer variant
 ```
 
 We can now create a macro method on `Obj` which compiles to different calls depending on arguments:
@@ -315,9 +315,11 @@ help you get things working.
 
 **NOTE: In 0.8.2 and earlier, use `$feature` instead.**
 
-You can then test for them using `$feat(FLAG_NAME)` or with `@feat`:
+Declare them with `$featdef`, then test for them using `$feat(FLAG_NAME)` or with `@feat`:
 
 ```c3
+$featdef USE_MY_VAR;
+
 int my_var @feat(USE_MY_VAR);
 
 fn int test()
