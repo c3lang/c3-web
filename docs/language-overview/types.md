@@ -441,7 +441,7 @@ any some_uint = some_int.retype_to(uint::typeid);
 
 typedef SomeType = int;
 
-SomeType s = 3;
+SomeType s = (SomeType)3;
 any any_val = &s;
 
 // Result is same as (any)&s.a
@@ -519,7 +519,7 @@ fn void main()
 
 Function pointer types also support:
 
-1. `<FnType>::paramsof` - Returns a list of `ReflectedParam` for each parameter.
+1. `<FnType>::params` - Returns a list of [reflection references](../generic-programming/reflection.md#params), one for each parameter.
 2. `<FnType>::returns` - This returns the return type.
 
 ### Typedef - Distinct type definitions

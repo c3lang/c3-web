@@ -86,7 +86,7 @@ module foo;
 Functions and macros must start with a-z after any optional initial `_`.
 
 ```c3
-fn int anotherFunction()
+fn void anotherFunction()
 {
 }
 

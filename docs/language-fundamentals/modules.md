@@ -406,6 +406,7 @@ Includes are only valid at the top level.
 File `Foo.c3`
 ```c3
 module foo;
+import std::io;
 
 $include("Foo.x");
 
@@ -417,7 +418,7 @@ fn void test()
 
 File `Foo.x`
 ```c3
-fn testX(int i)
+fn int testX(int i)
 {
     return i + 1;
 }
@@ -427,8 +428,9 @@ The result is as if `Foo.c3` contained the following:
 
 ```c3
 module foo;
+import std::io;
 
-fn testX(int i)
+fn int testX(int i)
 {
     return i + 1;
 }

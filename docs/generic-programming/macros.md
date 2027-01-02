@@ -132,7 +132,7 @@ macro @for_each(list; @body(it))
 @for_each(list; Foo* x)
 {
     if (!process(x)) return;
-}
+};
 ```
 
 ### First class names
@@ -146,8 +146,8 @@ macro @for_each(list; @body(it))
 // C3 Macro
 macro sz @offset($Type, #field)
 {
-    $Type* $t = null;
-    return (sz)(iptr)&$t.$eval($stringify(#field));
+    $Type* t = null;
+    return (sz)(iptr)&t.$eval($stringify(#field));
 }
 ```
 
@@ -431,13 +431,13 @@ macro dbg(...)
     $endfor
 }
 
-int x = 111
-double y = 22.98
+int x = 111;
+double y = 22.98;
 
-dbg(x, y)
+dbg(x, y);
 // Will print
 // x = 111
-// y = 22.98
+// y = 22.980000
 ```
 
 #### `$Typefrom($vaarg[idx])`

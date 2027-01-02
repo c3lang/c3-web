@@ -35,7 +35,7 @@ int[*] b = { 4, 5, 6 }; // Type inferred to be int[3]
 You can get the length of an array using the `.len` property:
 
 ```c3
-int len1 = int[4].len; // 4
+int len1 = int[4]::len; // 4
 int[3] a = { 1, 2, 3 };
 int len2 = a.len; // 3
 int[*] b = { 1, 2 };
@@ -291,7 +291,7 @@ With `foreach_r` arrays or slices can be iterated over in reverse order
 ```c3
 fn void test()
 {
-    float[4] arr = { 1.0, 2.0 };
+    float[2] arr = { 1.0, 2.0 };
     foreach_r (idx, item : arr)
     {
         // Prints 2.0, 1.0

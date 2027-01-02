@@ -146,7 +146,7 @@ is only one match, then this is picked. If there are multiple matches, then the 
 ```c3
 struct Foo
 {
-    float a;
+    double a;
 }
 
 fn Foo Foo.minus_float(self, float f) @operator(-) => { .a = self.a - f };

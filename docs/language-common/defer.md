@@ -122,7 +122,7 @@ defer (catch err) { ... };
 In the latter form the fault is captured, which can be convenient for logging the fault:
 
 ```c3
-defer (catch err) io::printfn("fault found: %s", err)
+defer (catch err) io::printfn("fault found: %s", err);
 ```
 
 ### Memory allocation example

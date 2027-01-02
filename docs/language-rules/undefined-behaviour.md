@@ -27,7 +27,7 @@ As a contrast, the safe build will compile code equivalent to the following.
 
 ```c3
 uint x = foo();
-if (x == 0) trap("Division by zero")
+if (x == 0) trap("Division by zero");
 return true;
 ```
 

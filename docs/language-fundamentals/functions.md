@@ -424,7 +424,7 @@ As an example, the following code:
 
 ```c3
 <*
- @param foo `the number of foos`
+ @param foo : `the number of foos`
  @require foo > 0, foo < 1000
  @return `number of foos x 10`
  @ensure return < 10000, return > 0

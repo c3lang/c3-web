@@ -7,7 +7,7 @@ In C3, multiple string types are available, each suited to different use cases.
 ### `String`
 
 ```c3
-typedef String = inline char[];
+typedef String @constinit = inline char[];
 ```
 
 `String` is the standard type for text. It is a slice of `char` with an
@@ -26,7 +26,7 @@ implicit UTF-8 meaning, so it supports slicing, comparison and `.len`
 ### `ZString`
 
 ```c3
-typedef ZString = inline char*;
+typedef ZString @constinit = inline char*;
 ```
 
 - `ZString` is used when working with C code, which expects null-terminated C-style strings of type `char*`.
@@ -39,7 +39,7 @@ It is a `typedef` so converting to a `ZString` requires an explicit cast. This h
 #### `WString`
 
 ```c3
-typedef WString = inline Char16*;
+typedef WString @constinit = inline Char16*;
 ```
 
 - The `WString` type is similar to `ZString` but uses `Char16*`, typically for UTF-16 encoded strings. This type is useful for applications where 16-bit character encoding is required.

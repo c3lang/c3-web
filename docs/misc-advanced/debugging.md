@@ -29,7 +29,7 @@ You can capture a backtrace at any time as a string:
 ```c3
 import std::os::backtrace;
 
-fn void log_stack() {
+fn void? log_stack() {
     String bt = backtrace::get(tmem)!;
     io::eprint(bt);
 }
@@ -67,8 +67,8 @@ fn void main() {
 
     Allocator a = &tracker;
 
-    // Use 'allocator::new' to pass a specific allocator:
-    int* p = allocator::new(a, int);
+    // Use 'alloc::new' to pass a specific allocator:
+    int* p = alloc::new(a, int);
 
     // If not freed, tracker.print_report() will show any leaks.
     tracker.print_report();

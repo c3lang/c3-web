@@ -58,18 +58,20 @@ double d = 22.0;
 char x = 1;
 short y = -3;
 int z = 0xFFFFF;
-ulong w = -0xFFFFFFF;
+ulong w = 0xFFFFFFF;
 
 x = x + x;  // => Calculated as `x = (char)((int)x + (int)x);`.
 x = y + x;  // => Error. Narrowing is not allowed because short y is wider than char x.
-h = x * h;  // => Calculated as `h = (float16)((float)x * (float)h);`.
+h = h * h;  // => Calculated as `h = (float16)((float)h * (float)h);`.
 h = f + x;  // => Error. Narrowing is not allowed because float f is wider than float16 h.
 ```
 
 ### Implicit widening
 
 Unlike C, implicit widening will only happen on "simple expressions":
-if the expression is a primary expression, or a unary operation on a primary expression.
+expressions with the same value whether their operands are widened before or after the evaluation.
+For example `a`, `a / b` and `a & b` widen to a larger integer type, but `a + b`, `-a` and `~a` do not.
+See the [specification](../implementation-details/specification.md#implicit-widening) for the full rules.
 
 ```c3
 int a = ...
@@ -77,7 +79,7 @@ short b = ...
 char c = ...
 long d = a; // Valid - simple expression.
 int e = (int)(d + (a + b)); // Error
-int f = (int)(d + ~b); // Valid
+int f = (int)(d + ~b); // Error
 long g = a + b; // Error
 ```
 

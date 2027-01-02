@@ -34,17 +34,21 @@ cb(10, false);
 
 A `typedef` creates a new type.
 A `typedef` does _not_ implicitly convert to or from any other type, unlike a type `alias`.
-Literals will convert to the `typedef` types if they would convert to the underlying type.
+Literals do _not_ implicitly convert to it either, unless it has the [`@constinit`](../language-common/attributes.md#constinit) attribute.
 
 Because a `typedef` type is a new type, it can have its own methods, like any other user-defined type.
 
 ```c3
 typedef Foo = int;
-Foo f = 0; // Valid since 0 converts to an int.
+// Foo f = 0; Error!
+Foo f = (Foo)0; // Valid
 f = f + 1;
 int i = 1;
 // f = f + i Error!
 f = f + (Foo)i; // Valid
+
+typedef Bar @constinit = int;
+Bar b = 0; // Valid since Bar has @constinit and 0 converts to an int.
 ```
 
 ## typedef inline
@@ -55,8 +59,8 @@ its base type, but not *from* that type.
 Behaviour here is analogous how structs may use `inline` to create struct subtypes.
 
 ```c3
-typedef CString = char*;
-typedef ZString = inline char*;
+typedef CString @constinit = char*;
+typedef ZString @constinit = inline char*;
 
 //...
 

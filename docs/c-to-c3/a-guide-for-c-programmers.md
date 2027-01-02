@@ -272,6 +272,7 @@ sort_my_array(z + 1, 10);
 // C3
 int[100] x = {};
 int[30] y = {};
+int[15] z = {};
 sort_my_array(&x); // Implicit conversion from int[100]* -> int[]
 sort_my_array(&y); // Implicit conversion from int[30]* -> int[]
 sort_my_array(z[1..10]); // Inclusive ranges!
@@ -531,7 +532,7 @@ import otherlib;
 fn void myCheck()
 {
     foo::test(); // foo prefix is mandatory.
-    mylib::foo::test(); // This also works;
+    otherlib::foo::test(); // This also works;
     FooStruct x; // But user defined types don't need the prefix.
     otherlib::foo::FooStruct y; // But it is allowed.
 }

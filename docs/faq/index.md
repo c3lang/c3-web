@@ -166,7 +166,8 @@ Foo* f1 = malloc(Foo::size);                   // No initialization
 Foo* f2 = calloc(Foo::size);                   // Zero initialization
 Foo* f3 = mem::new(Foo);                        // Zero initialization
 Foo* f4 = mem::alloc(Foo);                      // No initialization
-Foo* f5 = mem::new(Foo, { 4, 10.0, .a = 123 }); // Initialized to argument
+Foo* f5 = mem::new(Foo, { 4, 10.0 });           // Initialized to argument
+Foo* f6 = mem::new(Foo, { .a = 123 });          // Same, with named members
 ```
 
 For arrays `mem::new_array` and `mem::alloc_array` work in corresponding ways:
@@ -209,8 +210,8 @@ Allocator temp = tmem;
     // Note, 'temp != tmem' here!
     void* some_mem = tmalloc(128);
     // Allocate this on the external temp allocator
-    Foo* foo = allocator::new(temp, Foo);
-    foo.z = foo(some_mem);
+    Foo* foo = alloc::new(temp, Foo);
+    foo.z = bar(some_mem);
     // Now "some_mem" will be released,
     // but the memory pointed to by "foo" is still valid.
     return foo;
